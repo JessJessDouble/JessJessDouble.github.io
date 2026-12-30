@@ -75,8 +75,14 @@ const projects = [
   <h3>Concept flow path and cycle diagrams</h3>${plot("flowpath.png","Concept flow path")}${plot("pv_diagram.png","p-v diagram")}${plot("ts_diagram.png","T-s diagram")}
   <h3>Limitations</h3><p>Constant cp, ideal diffuser, no cooling bleed. CAD lengths, hub sizes and casing are visual estimates, not a structural or aerodynamic design.</p>
   <h3>Files</h3><p><a href="turbojet_design.m">MATLAB script</a> &nbsp; <a href="table1.csv">Station table (CSV)</a></p>`},
- {id:"cartilage", title:"Cartilage image analysis", status:"Course project", photos:[["cartilage.jpg","Processed image"]],
-  text:`<p>Analysis of confocal microscopy images of cartilage in MATLAB.</p><h3>Setup</h3>${todo("what you measured and your processing steps. Only post images you're allowed to share.")}`},
+ {id:"cartilage", title:"Quantifying cartilage cell death from confocal images", status:"Class project, BME 221", photos:[],
+  text:`<p>A MATLAB project using course-provided images of mouse cartilage after a 1 mJ impact. Live cells fluoresce green (calcein-AM) and dead cells red (propidium iodide).</p>
+  <h3>What I did</h3><ul><li>Built maximum intensity projections from 3D confocal stacks</li><li>Outlined injury regions and removed live-cell pixels using Otsu thresholding</li><li>Tried an automatic red/green ratio method</li><li>Compared paired samples (n = 6) with a paired t-test</li></ul>
+  <h3>Result</h3><p><strong>Provided data set (n = 6 pairs):</strong> mean injury area was higher with Yoda2, 64,980 vs. 41,609 µm² (paired t-test, t(5) = 7.57, p = 0.0006; 95% CI of the difference 15,439 to 31,304 µm²).</p>
+  <h3>Manual vs. automatic outlines (one image pair)</h3>${table([["Sample","Manual (µm²)","Automatic (µm²)","Dice"],["Yoda2","70,151","53,496","0.86"],["Control","28,701","24,511","0.90"]])}
+  <h3>Figures</h3><p>White is the manual outline; yellow is the automatic one.</p>${plot("Yoda2_overlay.png","Yoda2 injury outlines")}${plot("Control_overlay.png","Control injury outlines")}${plot("paired_plot.png","Paired comparison")}
+  <h3>Limitations</h3><p>Manual outlines are subjective, projections lose depth information, and thresholds affect the area. The statistics use a provided data set, not areas measured by this code.</p>
+  <h3>Code</h3><p><a href="Monteil_MainCode.m">MATLAB script</a> (course data files are not included)</p>`},
  {id:"compressor", title:"Centrifugal compressor", status:"Planned for winter break", photos:[["compressor.jpg","CAD assembly"],["compressor-exploded.jpg","Exploded view"]],
   text:`<p>Planned CAD assembly with preliminary flow and structural analysis.</p><h3>Planned design</h3><p>Impeller, diffuser, volute, shaft, bearings and split housing.</p>${todo("dimensions, target speed and design choices.")}`},
  {id:"finger", title:"Tendon-driven prosthetic finger", status:"Planned for winter break", photos:[["finger-cad.jpg","CAD assembly"],["finger-print.jpg","Printed prototype"]],
