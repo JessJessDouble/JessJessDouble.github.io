@@ -53,9 +53,12 @@ const table = rows => `<table>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).joi
 // Photos: upload a file with the exact name shown in each empty box.
 const homePhotos = [["me.jpg","Me"],["arm.jpg","My robotic arm"]];
 const projects = [
- {id:"robotic-arm", title:"3-joint robotic arm", status:"Built. Kinematics added",
+ {id:"robotic-arm", title:"3-joint robotic arm (prototype v1)", status:"First prototype built. Version 2 planned",
   photos:[["arm.jpg","Finished arm"],["arm-cad.jpg","CAD assembly"],["arm-base.jpg","Geared base"],["arm-claw.jpg","Claw"],["arm-wiring.jpg","Electronics and wiring"]],
   text:`<p>A 3D-printed arm with a rotating base, two arm sections and a two-axis claw, driven by six servos and controlled wirelessly.</p>
+  <p><strong>This is my first prototype.</strong> I am using what I learned from it to build a stronger second version.</p>
+  <h3>Problems I ran into</h3><ul><li><strong>Not enough torque:</strong> the plastic servos could not carry the weight of the upper sections at some high angles, and the arm got stuck.</li><li><strong>Claw friction:</strong> friction in the claw mechanism meant it needed two servos.</li></ul>
+  <h3>Plans for version 2</h3><ul><li>Build the arm 1.5 times bigger.</li><li>Use stronger metal servos, chosen to handle the higher loads.</li><li>Redesign the claw with fewer linkages to reduce friction.</li></ul>
   <h3>Mechanical design</h3>${table([["Joint","Drive","Length"],["Base rotation","One servo, 2:1 gear, 360° output","93.5 mm"],["Main arm","Two servos working in opposite directions","103.3 mm"],["Second arm","One servo, 1:1","89.9 mm"],["Hand","One servo, 45–135°","25 mm"],["Claw","One servo, 0–105°","92.43 mm"]])}${todo("why you chose two shoulder servos and the 2:1 base, your print settings and what you redesigned.")}
   <h3>Electronics setup</h3><p>One ESP32 reads the controls and sends six angles over ESP-NOW. A second ESP32 receives them and drives the servos with the ESP32Servo library.</p>${table([["Controller input","Pin"],["Joystick X, Y (base, main arm)","34, 35"],["Three potentiometers (second arm, hand, claw)","32, 33, 36"],["Receiver servo outputs 1–6","18, 19, 21, 22, 23, 25"]])}${todo("servo models, power supply and a wiring diagram.")}
   <h3>Control setup</h3><p>The controller calibrates the joystick center at startup and ignores small movements. The receiver smooths each angle before moving the servo, which reduces jitter.</p>`},
