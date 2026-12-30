@@ -65,13 +65,26 @@ $("nav").innerHTML = menu.map(([id,n])=>`<a href="#${id}">${n}</a>`).join("") + 
 // --- Arm model and forward kinematics (mm, degrees) ---
 const H=93.5, L1=103.3, L2=89.9, L3=25+92.43;
 const joints = [["s1","Base servo",0,180,90],["s2","Shoulder servo",0,180,90],["s4","Second arm servo",0,180,45],
-  ["s5","Hand servo",45,125,90],["s6","Claw servo",0,105,50]];
+  ["s5","Hand servo",45,135,90],["s6","Claw servo",0,105,50]];
 const rad = d => d*Math.PI/180;
 function fk(v){
   const base=2*(v.s1-90), angles=[v.s2, v.s4-90, v.s5-90];
   let r=0, z=H, a=0; const pts=[[0,H]];
   [L1,L2,L3].forEach((L,i)=>{ a+=rad(angles[i]); r+=L*Math.cos(a); z+=L*Math.sin(a); pts.push([r,z]); });
   return {base, a, pts, x:r*Math.cos(rad(base)), y:r*Math.sin(rad(base)), z};
+}
+function ik(x,y,z,pitch){
+  const phi=rad(pitch), wr=Math.hypot(x,y)-L3*Math.cos(phi), wz=z-H-L3*Math.sin(phi);
+  let c=(wr*wr+wz*wz-L1*L1-L2*L2)/(2*L1*L2);
+  if(!(Math.abs(c)<=1.0001)) return null;
+  c=Math.max(-1,Math.min(1,c));
+  for(const sign of [-1,1]){
+    const t3=sign*Math.acos(c), t2=Math.atan2(wz,wr)-Math.atan2(L2*Math.sin(t3),L1+L2*Math.cos(t3));
+    const d=r=>r*180/Math.PI;
+    const o={s1:90+d(Math.atan2(y,x))/2, s2:d(t2), s4:90+d(t3), s5:90+pitch-d(t2+t3)};
+    if(o.s2>=-.5&&o.s2<=180.5&&o.s4>=-.5&&o.s4<=180.5&&o.s5>=44.5&&o.s5<=135.5){for(const k in o)o[k]=Math.round(o[k]); return o;}
+  }
+  return null;
 }
 const code = `void forwardKinematics(float s1, float s2, float s4, float s5,
                        float &x, float &y, float &z) {
@@ -95,13 +108,16 @@ function armDemo(){
   const box=document.createElement("div");
   box.innerHTML = `<h3>Try the joints</h3><svg viewBox="-150 -10 700 450" role="img" aria-label="Side view of the arm with base rotation"></svg><p><output id="xyz"></output></p>` +
     joints.map(([k,n,lo,hi,v])=>`<label style="display:block;max-width:22rem">${n}: <output></output><input type="range" style="width:100%" data-k="${k}" min="${lo}" max="${hi}" value="${v}"></label>`).join("") +
-    info + `<h3>Code</h3><details open><summary>Forward kinematics (C++)</summary><pre>${code}</pre></details>` +
-    [["transmitter.ino","Controller (joystick and pots, sends over ESP-NOW)"],["receiver.ino","Receiver (smooths angles and drives six servos)"]]
+    info + `<h3>Inverse kinematics</h3>
+<p>Inverse kinematics works backward from a target point and claw angle &phi; to the servo angles. The base angle is atan2(y, x). Subtracting the hand and claw along &phi; gives the wrist position, leaving a two-link triangle solved with the law of cosines:</p>
+<p>cos &theta;3 = (w<sub>r</sub>&sup2; + w<sub>z</sub>&sup2; &minus; L1&sup2; &minus; L2&sup2;) / (2 L1 L2)<br>&theta;2 = atan2(w<sub>z</sub>, w<sub>r</sub>) &minus; atan2(L2 sin &theta;3, L1 + L2 cos &theta;3)<br>&theta;4 = &phi; &minus; &theta;2 &minus; &theta;3</p>
+<p>${[["x",207],["y",0],["z",197],["claw angle",0]].map(([n,v])=>`<label>${n} <input type="number" class="t" value="${v}" style="width:5rem"></label>`).join(" ")} <button>Move model</button> <output id="msg"></output></p><h3>Code</h3><details open><summary>Forward kinematics (C++)</summary><pre>${code}</pre></details>` +
+    [["ik_test.ino","Inverse kinematics test sketch"],["transmitter.ino","Controller (joystick and pots, sends over ESP-NOW)"],["receiver.ino","Receiver (smooths angles and drives six servos)"]]
       .map(([f,n])=>`<details><summary>${n}</summary><pre data-file="${f}">Code coming soon.</pre></details>`).join("");
   $("page").append(box);
   box.querySelectorAll("pre").forEach(p=>p.style.overflowX="auto");
   box.querySelectorAll("[data-file]").forEach(p=>fetch(p.dataset.file).then(r=>r.ok?r.text():null).then(t=>{if(t)p.textContent=t;}).catch(()=>{}));
-  const inputs=[...box.querySelectorAll("input")];
+  const inputs=[...box.querySelectorAll("input[type=range]")];
   const line=(p,q,w)=>`<line x1="${170+p[0]}" y1="${420-p[1]}" x2="${170+q[0]}" y2="${420-q[1]}" stroke="var(--ink)" stroke-width="${w}" stroke-linecap="round"/>`;
   function draw(){
     const v={}; inputs.forEach(i=>{v[i.dataset.k]=+i.value; i.previousElementSibling.textContent=i.value+"°";});
@@ -116,6 +132,11 @@ function armDemo(){
     $("xyz").textContent=`Claw tip: x = ${k.x.toFixed(0)} mm, y = ${k.y.toFixed(0)} mm, z = ${k.z.toFixed(0)} mm`;
   }
   inputs.forEach(i=>i.oninput=draw); draw();
+  box.querySelector("button").onclick=()=>{
+    const sol=ik(...[...box.querySelectorAll(".t")].map(i=>+i.value));
+    $("msg").textContent = sol ? "Servo angles set on the sliders." : "Out of reach within the servo limits.";
+    if(sol){inputs.forEach(i=>{if(i.dataset.k in sol) i.value=sol[i.dataset.k];}); draw();}
+  };
 }
 
 function show() {
