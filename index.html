@@ -22,6 +22,17 @@ img,svg{max-width:100%}
 .list span{display:block;color:var(--soft)}
 p,li{max-width:68ch}
 svg{width:22rem;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+h2{font-size:2rem;margin-top:2rem}
+h3{border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-top:2.2rem}
+figure{margin:0}figcaption{color:var(--soft);font-size:.95rem}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.photos img,.slot{width:100%;aspect-ratio:3/2;object-fit:cover}
+.slot{display:grid;place-content:center;text-align:center;border:2px dashed var(--line);color:var(--soft);padding:1rem}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.4rem .6rem;text-align:left}
+details{border:1px solid var(--line);border-radius:4px;padding:.6rem 1rem;margin:.6rem 0}summary{cursor:pointer;font-weight:500}
+pre{overflow-x:auto;font-size:.85rem}
+input,button{font:inherit}input[type=range]{accent-color:var(--blue)}
+.todo{color:var(--soft);font-style:italic}
 </style>
 </head>
 <body>
@@ -34,20 +45,28 @@ svg{width:22rem;border:1px solid var(--line);touch-action:none;cursor:crosshair}
 // ===== EDIT THIS PART =====
 const contact = { Email:"", LinkedIn:"", GitHub:"" };
 const resumeFile = "";            // upload resume.pdf, then type "resume.pdf"
-const homePhotos = [];            // e.g. ["me.jpg","arm.jpg"]
 const about = `<p>I am a Mechanical Engineering student at the University of Rochester with a Biomedical Engineering minor. I am interested in mechanical design, robotics and controls, aerospace and biomedical devices.</p>
 <p>I like building things that move and then working out the math behind them, from a servo arm controlled by an ESP32 to a turbojet cycle analysis in MATLAB.</p>`;
+const showPlaceholders = true;   // set to false before sending to employers
+const todo = t => showPlaceholders ? `<p class="todo">To write: ${t}</p>` : "";
+const table = rows => `<table>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+// Photos: upload a file with the exact name shown in each empty box.
+const homePhotos = [["me.jpg","Me"],["arm.jpg","My robotic arm"]];
 const projects = [
- {id:"robotic-arm", title:"3-joint robotic arm", status:"Built. Inverse kinematics is next", photos:[],
-  text:"<p>I designed a three-joint arm with a two-axis rotating claw and programmed an ESP32 to position it from potentiometer inputs. My next step is inverse kinematics.</p>"},
- {id:"turbojet", title:"Turbojet cycle and materials analysis", status:"January to May 2025", photos:[],
-  text:"<p>Brayton cycle analysis of a turbojet in MATLAB, plus high-temperature material selection.</p>"},
- {id:"cartilage", title:"Cartilage image analysis", status:"Course project", photos:[],
-  text:"<p>Analysis of confocal microscopy images of cartilage in MATLAB.</p>"},
- {id:"compressor", title:"Centrifugal compressor", status:"Planned for winter break", photos:[],
-  text:"<p>Planned CAD assembly of the impeller, diffuser, volute, shaft and housing, with preliminary flow and structural analysis.</p>"},
- {id:"finger", title:"Tendon-driven prosthetic finger", status:"Planned for winter break", photos:[],
-  text:"<p>Planned 3D-printed, servo-actuated educational prototype with tendon force and joint torque calculations.</p>"}
+ {id:"robotic-arm", title:"3-joint robotic arm", status:"Built. Kinematics added",
+  photos:[["arm.jpg","Finished arm"],["arm-cad.jpg","CAD assembly"],["arm-base.jpg","Geared base"],["arm-claw.jpg","Claw"],["arm-wiring.jpg","Electronics and wiring"]],
+  text:`<p>A 3D-printed arm with a rotating base, two arm sections and a two-axis claw, driven by six servos and controlled wirelessly.</p>
+  <h3>Mechanical design</h3>${table([["Joint","Drive","Length"],["Base rotation","One servo, 2:1 gear, 360° output","93.5 mm"],["Main arm","Two servos working in opposite directions","103.3 mm"],["Second arm","One servo, 1:1","89.9 mm"],["Hand","One servo, 45–135°","25 mm"],["Claw","One servo, 0–105°","92.43 mm"]])}${todo("why you chose two shoulder servos and the 2:1 base, your print settings and what you redesigned.")}
+  <h3>Electronics setup</h3><p>One ESP32 reads the controls and sends six angles over ESP-NOW. A second ESP32 receives them and drives the servos with the ESP32Servo library.</p>${table([["Controller input","Pin"],["Joystick X, Y (base, main arm)","34, 35"],["Three potentiometers (second arm, hand, claw)","32, 33, 36"],["Receiver servo outputs 1–6","18, 19, 21, 22, 23, 25"]])}${todo("servo models, power supply and a wiring diagram.")}
+  <h3>Control setup</h3><p>The controller calibrates the joystick center at startup and ignores small movements. The receiver smooths each angle before moving the servo, which reduces jitter.</p>`},
+ {id:"turbojet", title:"Turbojet cycle and materials analysis", status:"January to May 2025", photos:[["turbojet-plot.jpg","Cycle plot"]],
+  text:`<p>Brayton cycle analysis of a turbojet in MATLAB, plus high-temperature material selection.</p><h3>Setup</h3>${todo("your inputs and assumptions, how the script works and which material you picked.")}`},
+ {id:"cartilage", title:"Cartilage image analysis", status:"Course project", photos:[["cartilage.jpg","Processed image"]],
+  text:`<p>Analysis of confocal microscopy images of cartilage in MATLAB.</p><h3>Setup</h3>${todo("what you measured and your processing steps. Only post images you're allowed to share.")}`},
+ {id:"compressor", title:"Centrifugal compressor", status:"Planned for winter break", photos:[["compressor.jpg","CAD assembly"],["compressor-exploded.jpg","Exploded view"]],
+  text:`<p>Planned CAD assembly with preliminary flow and structural analysis.</p><h3>Planned design</h3><p>Impeller, diffuser, volute, shaft, bearings and split housing.</p>${todo("dimensions, target speed and design choices.")}`},
+ {id:"finger", title:"Tendon-driven prosthetic finger", status:"Planned for winter break", photos:[["finger-cad.jpg","CAD assembly"],["finger-print.jpg","Printed prototype"]],
+  text:`<p>Planned educational prototype, not a clinical device.</p><h3>Planned design</h3><p>Three printed segments with pin joints, a tendon pulled by a micro servo and an elastic return.</p>${todo("dimensions, materials and test results.")}`}
 ];
 const pages = {
  robotics:["Robotics", `<h3>Robotics Club, code team lead</h3><p>Tuned a PID loop in Java for an autonomous robot, cutting overshoot by 40%. Helped build a robot arm and rail system with metalworking and hand tools.</p><p><a href="#robotic-arm">See my robotic arm</a></p>`],
@@ -57,7 +76,11 @@ const pages = {
 // ===== END OF EDIT PART =====
 
 const $ = id => document.getElementById(id);
-const imgs = (list, alt) => list.length ? `<div class="photos">${list.map(f=>`<img src="${f}" alt="${alt}">`).join("")}</div>` : "";
+const imgs = list => `<div class="photos">${list.map(([f,c])=>`<figure><img src="${f}" alt="${c}" onerror="missing(this,'${f}')"><figcaption>${c}</figcaption></figure>`).join("")}</div>`;
+function missing(img,f){
+  if(!showPlaceholders) return img.closest("figure").remove();
+  const d=document.createElement("div"); d.className="slot"; d.textContent="Add "+f; img.replaceWith(d);
+}
 const menu = [["home","Home"],["projects","Design projects"],["robotics","Robotics"],["work","Work experience"],["education","Education"]];
 $("nav").innerHTML = menu.map(([id,n])=>`<a href="#${id}">${n}</a>`).join("") + (resumeFile ? `<a href="${resumeFile}">Resume</a>` : "");
 
@@ -98,7 +121,7 @@ const code = `void forwardKinematics(float s1, float s2, float s4, float s5,
   x = r * cos(base);
   y = r * sin(base);
 }`;
-const info = `<h3>Forward kinematics</h3>
+const info = `<h3>How the math works</h3><details><summary>Forward kinematics</summary>
 <p>Forward kinematics finds where the claw tip is from the servo angles. First convert each servo command into a joint angle:</p>
 <ul><li>Base: &theta;1 = 2(s1 &minus; 90), because of the 2:1 gear</li><li>Main arm: &theta;2 = s2, measured up from horizontal</li><li>Second arm: &theta;3 = s4 &minus; 90</li><li>Hand: &theta;4 = s5 &minus; 90</li></ul>
 <p>Each link's direction is the sum of the joint angles before it. Adding the links gives the horizontal reach r and height z, and the base angle turns r into x and y:</p>
@@ -108,10 +131,10 @@ function armDemo(){
   const box=document.createElement("div");
   box.innerHTML = `<h3>Try the joints</h3><svg viewBox="-150 -10 700 450" role="img" aria-label="Side view of the arm with base rotation"></svg><p><output id="xyz"></output></p>` +
     joints.map(([k,n,lo,hi,v])=>`<label style="display:block;max-width:22rem">${n}: <output></output><input type="range" style="width:100%" data-k="${k}" min="${lo}" max="${hi}" value="${v}"></label>`).join("") +
-    info + `<h3>Inverse kinematics</h3>
+    info + `</details><details><summary>Inverse kinematics</summary>
 <p>Inverse kinematics works backward from a target point and claw angle &phi; to the servo angles. The base angle is atan2(y, x). Subtracting the hand and claw along &phi; gives the wrist position, leaving a two-link triangle solved with the law of cosines:</p>
 <p>cos &theta;3 = (w<sub>r</sub>&sup2; + w<sub>z</sub>&sup2; &minus; L1&sup2; &minus; L2&sup2;) / (2 L1 L2)<br>&theta;2 = atan2(w<sub>z</sub>, w<sub>r</sub>) &minus; atan2(L2 sin &theta;3, L1 + L2 cos &theta;3)<br>&theta;4 = &phi; &minus; &theta;2 &minus; &theta;3</p>
-<p>${[["x",207],["y",0],["z",197],["claw angle",0]].map(([n,v])=>`<label>${n} <input type="number" class="t" value="${v}" style="width:5rem"></label>`).join(" ")} <button>Move model</button> <output id="msg"></output></p><h3>Code</h3><details open><summary>Forward kinematics (C++)</summary><pre>${code}</pre></details>` +
+<p>${[["x",207],["y",0],["z",197],["claw angle",0]].map(([n,v])=>`<label>${n} <input type="number" class="t" value="${v}" style="width:5rem"></label>`).join(" ")} <button>Move model</button> <output id="msg"></output></p></details><h3>Code</h3><details><summary>Forward kinematics (C++)</summary><pre>${code}</pre></details>` +
     [["ik_test.ino","Inverse kinematics test sketch"],["transmitter.ino","Controller (joystick and pots, sends over ESP-NOW)"],["receiver.ino","Receiver (smooths angles and drives six servos)"]]
       .map(([f,n])=>`<details><summary>${n}</summary><pre data-file="${f}">Code coming soon.</pre></details>`).join("");
   $("page").append(box);
@@ -143,10 +166,10 @@ function show() {
   const id = location.hash.slice(1) || "home";
   const p = projects.find(x=>x.id===id);
   let html;
-  if (p) html = `<h2>${p.title}</h2><p>${p.status}</p>${p.text}${imgs(p.photos,p.title)}`;
+  if (p) html = `<h2>${p.title}</h2><p>${p.status}</p>${imgs(p.photos.slice(0,1))}${p.text}${p.photos.length>1?"<h3>Gallery</h3>"+imgs(p.photos.slice(1)):""}`;
   else if (id==="projects") html = `<h2>Design projects</h2><div class="list">${projects.map(x=>`<a href="#${x.id}"><h3>${x.title}</h3><span>${x.status}</span></a>`).join("")}</div>`;
   else if (pages[id]) html = `<h2>${pages[id][0]}</h2>${pages[id][1]}`;
-  else html = `<p>${Object.entries(contact).filter(([,v])=>v).map(([n,v])=>`<a href="${n==="Email"?"mailto:":""}${v}">${n}</a>`).join(" &nbsp; ")}</p>${imgs(homePhotos,"Jeffers Monteil")}${about}`;
+  else html = `<p>${Object.entries(contact).filter(([,v])=>v).map(([n,v])=>`<a href="${n==="Email"?"mailto:":""}${v}">${n}</a>`).join(" &nbsp; ")}</p>${imgs(homePhotos)}${about}`;
   $("page").innerHTML = html;
   for (const a of $("nav").children) a.toggleAttribute("aria-current", a.hash === "#" + (p ? "projects" : id));
   if (id==="robotic-arm") armDemo();
