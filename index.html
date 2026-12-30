@@ -61,6 +61,36 @@ const imgs = (list, alt) => list.length ? `<div class="photos">${list.map(f=>`<i
 const menu = [["home","Home"],["projects","Design projects"],["robotics","Robotics"],["work","Work experience"],["education","Education"]];
 $("nav").innerHTML = menu.map(([id,n])=>`<a href="#${id}">${n}</a>`).join("") + (resumeFile ? `<a href="${resumeFile}">Resume</a>` : "");
 
+
+// --- Arm demo: ranges match the controller code ---
+const L = [85, 70, 38];   // upper arm, forearm, claw: replace with measured lengths (scaled)
+const joints = [["base","Base servo (2:1 to base)",0,180,90],["sh","Shoulder",0,180,90],["el","Elbow",0,180,45],
+  ["wr","Claw tilt",45,135,90],["cl","Claw opening",0,105,50]];
+function armDemo(){
+  const box = document.createElement("div");
+  box.innerHTML = `<h3>Try the joints</h3><svg viewBox="0 0 400 280" role="img" aria-label="Side view of the arm, with a top view of base rotation"></svg>` +
+    joints.map(([k,n,a,b,v])=>`<label style="display:block;max-width:22rem">${n}: <output></output><input type="range" style="width:100%" data-k="${k}" min="${a}" max="${b}" value="${v}"></label>`).join("");
+  $("page").append(box);
+  const inputs = [...box.querySelectorAll("input")];
+  const line = (x1,y1,x2,y2,w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="${w}" stroke-linecap="round"/>`;
+  function draw(){
+    const v = {}; inputs.forEach(i=>{v[i.dataset.k]=+i.value; i.previousElementSibling.textContent=i.value+"°";});
+    let x=170, y=250, a=0, out=line(x,275,x,y,26);
+    [v.sh, v.el-90, v.wr-90].forEach((d,n)=>{
+      a += d*Math.PI/180;
+      const nx=x+L[n]*Math.cos(a), ny=y-L[n]*Math.sin(a);
+      out += line(x,y,nx,ny,11-3*n) + `<circle cx="${x}" cy="${y}" r="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="3"/>`;
+      x=nx; y=ny;
+    });
+    for (const s of [-1,1]) { const c=a+s*v.cl/2*Math.PI/180; out += line(x,y,x+22*Math.cos(c),y-22*Math.sin(c),4); }
+    const t=v.base*2*Math.PI/180;
+    out += `<circle cx="355" cy="45" r="30" fill="none" stroke="var(--line)" stroke-width="2"/>` + line(355,45,355+28*Math.cos(t),45-28*Math.sin(t),4) +
+      `<text x="355" y="95" text-anchor="middle" fill="var(--soft)" font-size="13">Base ${v.base*2}°</text>`;
+    box.querySelector("svg").innerHTML = out;
+  }
+  inputs.forEach(i=>i.oninput=draw); draw();
+}
+
 function show() {
   const id = location.hash.slice(1) || "home";
   const p = projects.find(x=>x.id===id);
@@ -71,6 +101,7 @@ function show() {
   else html = `<p>${Object.entries(contact).filter(([,v])=>v).map(([n,v])=>`<a href="${n==="Email"?"mailto:":""}${v}">${n}</a>`).join(" &nbsp; ")}</p>${imgs(homePhotos,"Jeffers Monteil")}${about}`;
   $("page").innerHTML = html;
   for (const a of $("nav").children) a.toggleAttribute("aria-current", a.hash === "#" + (p ? "projects" : id));
+  if (id==="robotic-arm") armDemo();
   scrollTo(0,0);
 }
 addEventListener("hashchange", show); show();
